@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Client, Tier, KilosRange, FinancialOffer } from "@/types/client";
+import { Client, FinancialOffer } from "@/types/client";
 import { Save, X, Calculator, Store, User, Phone, Tag, Scale, Calendar, FileText } from "lucide-react";
 
 interface ClientFormProps {
@@ -29,6 +29,7 @@ export default function ClientForm({ initialData, onSave, onCancel }: ClientForm
 
   useEffect(() => {
     if (initialData) {
+      // eslint-disable-next-line
       setFormData(initialData);
     }
   }, [initialData]);
@@ -43,6 +44,7 @@ export default function ClientForm({ initialData, onSave, onCancel }: ClientForm
       compFinal !== formData.competitionOffer.finalPrice ||
       myFinal !== formData.myOffer.finalPrice
     ) {
+      // eslint-disable-next-line
       setFormData((prev) => ({
         ...prev,
         competitionOffer: { ...prev.competitionOffer, finalPrice: parseFloat(compFinal.toFixed(2)) },
@@ -84,8 +86,11 @@ export default function ClientForm({ initialData, onSave, onCancel }: ClientForm
     }));
   };
 
-  const annualProfit = (formData.competitionOffer.finalPrice - formData.myOffer.finalPrice) * formData.exactKilos * 12;
-  const isProfit = annualProfit >= 0;
+  const compFinalPrice = formData.competitionOffer.finalPrice;
+  const myFinalPrice = formData.myOffer.finalPrice;
+  const priceDifferencePerKilo = compFinalPrice - myFinalPrice;
+  const totalMonthlyDifference = priceDifferencePerKilo * formData.exactKilos;
+  const isProfit = totalMonthlyDifference >= 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -349,19 +354,27 @@ export default function ClientForm({ initialData, onSave, onCancel }: ClientForm
                 </div>
               </div>
 
-              {/* Annual Profit / Loss */}
+              {/* Monthly Profit / Loss Difference */}
               <div className={`mt-6 rounded-2xl p-5 border-2 shadow-sm ${
                 isProfit ? 'bg-emerald-50 border-emerald-400' : 'bg-red-50 border-red-400'
               }`}>
+                <div className={`space-y-3 mb-4 text-sm border-b pb-4 ${isProfit ? 'border-emerald-200' : 'border-red-200'}`}>
+                  <div className="flex justify-between items-center text-gray-700">
+                    <span className="font-semibold uppercase tracking-wider text-xs text-gray-500">ΔΙΑΦΟΡΑ ΑΝΑ ΚΙΛΟ:</span>
+                    <span className={`font-bold ${isProfit ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {isProfit ? '+' : ''}{priceDifferencePerKilo.toFixed(2)} €
+                    </span>
+                  </div>
+                </div>
                 <div className="text-center">
                   <span className={`block text-sm font-bold uppercase tracking-wider mb-1 ${isProfit ? 'text-emerald-700' : 'text-red-700'}`}>
-                    Ετησιο {isProfit ? 'Κερδος' : 'Κοστος'} Πελατη
+                    ΔΙΑΦΟΡΑ / ΟΦΕΛΟΣ ΠΕΛΑΤΗ
                   </span>
                   <div className={`text-4xl font-extrabold ${isProfit ? 'text-emerald-600' : 'text-red-600'}`}>
-                    {isProfit ? '+' : ''}{annualProfit.toFixed(2)} €
+                    {isProfit ? '+' : ''}{totalMonthlyDifference.toFixed(2)} €
                   </div>
                   <p className="text-xs text-gray-500 mt-2 font-medium">
-                    (Συγκριτική Τιμή × {formData.exactKilos} κιλά × 12 μήνες)
+                    ΣΥΝΟΛΙΚΗ ΔΙΑΦΟΡΑ ΑΝΑ ΜΗΝΑ ({formData.exactKilos} κιλά)
                   </p>
                 </div>
               </div>

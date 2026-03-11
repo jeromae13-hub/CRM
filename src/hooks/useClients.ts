@@ -1,49 +1,54 @@
-import { useState, useEffect } from 'react';
-import { Client } from '../types/client';
+"use client";
 
-const STORAGE_KEY = 'coffee_crm_clients';
+import { useState, useEffect } from "react";
+import { Client } from "@/types/client";
 
 export function useClients() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setClients(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse clients from local storage', e);
+    try {
+      const stored = localStorage.getItem("crm_clients");
+      if (stored) {
+        // eslint-disable-next-line
+        setClients(JSON.parse(stored));
       }
+    } catch (e) {
+      console.error("Failed to load clients", e);
     }
     setIsLoaded(true);
   }, []);
 
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+  const saveClients = (newClients: Client[]) => {
+    setClients(newClients);
+    try {
+      localStorage.setItem("crm_clients", JSON.stringify(newClients));
+    } catch (e) {
+      console.error("Failed to save clients", e);
     }
-  }, [clients, isLoaded]);
-
-  const addClient = (newClient: Omit<Client, 'id'>) => {
-    const client: Client = {
-      ...newClient,
-      id: crypto.randomUUID(),
-    };
-    setClients((prev) => [...prev, client]);
   };
 
-  const updateClient = (id: string, updatedFields: Partial<Omit<Client, 'id'>>) => {
-    setClients((prev) =>
-      prev.map((client) =>
-        client.id === id ? { ...client, ...updatedFields } : client
-      )
+  const addClient = (clientProto: Omit<Client, "id">) => {
+    const newClient: Client = { ...clientProto, id: crypto.randomUUID() };
+    saveClients([...clients, newClient]);
+  };
+
+  const updateClient = (id: string, updatedData: Partial<Client>) => {
+    saveClients(
+      clients.map((c) => (c.id === id ? { ...c, ...updatedData } : c))
     );
   };
 
   const deleteClient = (id: string) => {
-    setClients((prev) => prev.filter((client) => client.id !== id));
+    saveClients(clients.filter((c) => c.id !== id));
   };
 
-  return { clients, addClient, updateClient, deleteClient, isLoaded };
+  return {
+    clients,
+    isLoaded,
+    addClient,
+    updateClient,
+    deleteClient,
+  };
 }

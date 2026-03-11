@@ -17,7 +17,7 @@ export default function ClientList({ clients, onEdit, onDelete }: ClientListProp
         <Store className="w-16 h-16 text-gray-300 mb-4" />
         <h3 className="text-xl font-bold text-gray-800 mb-2">Δεν υπάρχουν πελάτες</h3>
         <p className="text-gray-500 max-w-sm">
-          Δεν έχετε προσθέσει κανέναν πελάτη ακόμα. Πατήστε το κουμπί "Νέος Πελάτης" για να ξεκινήσετε.
+          Δεν έχετε προσθέσει κανέναν πελάτη ακόμα. Πατήστε το κουμπί &quot;Νέος Πελάτης&quot; για να ξεκινήσετε.
         </p>
       </div>
     );
@@ -26,8 +26,9 @@ export default function ClientList({ clients, onEdit, onDelete }: ClientListProp
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {clients.map((client) => {
-        const annualProfit = (client.competitionOffer.finalPrice - client.myOffer.finalPrice) * client.exactKilos * 12;
-        const isProfit = annualProfit >= 0;
+        const priceDifferencePerKilo = client.competitionOffer.finalPrice - client.myOffer.finalPrice;
+        const totalMonthlyDifference = priceDifferencePerKilo * client.exactKilos;
+        const isProfit = totalMonthlyDifference >= 0;
 
         return (
           <div key={client.id} className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-gray-100 overflow-hidden group">
@@ -66,14 +67,20 @@ export default function ClientList({ clients, onEdit, onDelete }: ClientListProp
               </div>
 
               <div className={`p-4 rounded-xl mb-6 ${isProfit ? 'bg-emerald-50' : 'bg-red-50'}`}>
+                <div className="flex justify-between items-center mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b pb-2">
+                  <span>Διαφορα / kg:</span>
+                  <span className={isProfit ? 'text-emerald-600' : 'text-red-600'}>
+                    {isProfit ? '+' : ''}{priceDifferencePerKilo.toFixed(2)} €
+                  </span>
+                </div>
                 <div className="flex justify-between items-center mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  <span>Ετησιο Αποτελεσμα</span>
-                  <span>{client.exactKilos} kg/μηνα</span>
+                  <span>Μηνιαιο Οφελος</span>
+                  <span>{client.exactKilos} kg</span>
                 </div>
                 <div className="flex items-end justify-between">
                   <div className={`text-2xl font-extrabold flex items-center ${isProfit ? 'text-emerald-600' : 'text-red-600'}`}>
                     {isProfit ? <TrendingUp className="w-6 h-6 mr-2" /> : <TrendingDown className="w-6 h-6 mr-2" />}
-                    {isProfit ? '+' : ''}{annualProfit.toFixed(0)} €
+                    {isProfit ? '+' : ''}{totalMonthlyDifference.toFixed(0)} €
                   </div>
                 </div>
               </div>

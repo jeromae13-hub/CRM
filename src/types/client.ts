@@ -1,10 +1,11 @@
-export type Tier = 'S' | 'A' | 'B' | 'C' | 'D' | 'E';
-export type KilosRange = '0-500' | '500-1000' | '1000-2000' | '2000-3000' | '3000+';
+export type Tier = "S" | "A" | "B" | "C" | "D" | "E";
+
+export type KilosRange = "0-500" | "500-1000" | "1000-2000" | "2000-3000" | "3000+";
 
 export interface FinancialOffer {
   wholesalePrice: number;
   discountPercentage: number;
-  finalPrice: number; // Final Price = Wholesale Price * (1 - (Discount / 100))
+  finalPrice: number;
 }
 
 export interface Client {
@@ -17,8 +18,8 @@ export interface Client {
   coffeeBrand: string;
   tier: Tier;
   kilosRange: KilosRange;
-  exactKilos: number; // Default: 100
-  lastVisitDate: string; // ISO date string
+  exactKilos: number;
+  lastVisitDate: string;
   comments: string;
   competitionOffer: FinancialOffer;
   myOffer: FinancialOffer;
